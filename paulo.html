@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paulo Londra — La Noche Que Nos Pertenece</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep:      #03030a;
+      --neon-blue:    #4af0ff;
+      --neon-purple:  #b04aff;
+      --neon-orange:  #ff7c2a;
+      --neon-pink:    #ff3ea5;
+      --neon-yellow:  #ffe455;
+      --text-main:    #e8e0f0;
+      --text-muted:   #7a708e;
+      --glass-bg:     rgba(255,255,255,0.04);
+      --glass-border: rgba(255,255,255,0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: 'DM Sans', sans-serif;
+      overflow-x: hidden;
+      cursor: crosshair;
+    }
+
+    /* grain */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      opacity: 0.03;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ══════════════════════════════════════════
+       SCENE WRAPPER
+    ══════════════════════════════════════════ */
+    .scene {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      min-height: 600px;
+      overflow: hidden;
+      background: var(--bg-deep);
+    }
+
+    /* ── STAGE BACK WALL ── */
+    .stage-backwall {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 52%;
+      background:
+        radial-gradient(ellipse 70% 60% at 50% 0%, rgba(176,74,255,0.25) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 30% 10%, rgba(74,240,255,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 40% at 70% 10%, rgba(255,124,42,0.12) 0%, transparent 60%),
+        linear-gradient(to bottom, #12071f 0%, #08050f 100%);
+      z-index: 1;
+    }
+
+    /* ── LED SCREEN BEHIND PAULO ── */
+    .led-screen {
+      position: absolute;
+      top: 2%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(55%, 520px);
+      height: 28%;
+      background:
+        radial-gradient(ellipse 60% 80% at 50% 40%, rgba(176,74,255,0.55) 0%, rgba(74,240,255,0.2) 40%, transparent 75%),
+        linear-gradient(160deg, #1a0533 0%, #0d1230 50%, #1a0533 100%);
+      border-radius: 6px 6px 0 0;
+      border: 1px solid rgba(176,74,255,0.35);
+      z-index: 2;
+      overflow: hidden;
+      box-shadow:
+        0 0 60px 10px rgba(176,74,255,0.3),
+        0 0 120px 20px rgba(74,240,255,0.1),
+        inset 0 0 40px rgba(176,74,255,0.15);
+    }
+
+    /* pulsing scan lines on LED screen */
+    .led-screen::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 3px,
+        rgba(0,0,0,0.18) 3px,
+        rgba(0,0,0,0.18) 4px
+      );
+      animation: scanPulse 4s ease-in-out infinite;
+    }
+    @keyframes scanPulse {
+      0%,100% { opacity: 0.5; }
+      50%      { opacity: 1; }
+    }
+
+    /* LED SCREEN text "PL" */
+    .led-text {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -55%);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2rem, 6vw, 5rem);
+      letter-spacing: 0.15em;
+      color: rgba(255,255,255,0.08);
+      text-shadow: 0 0 30px rgba(176,74,255,0.6);
+      white-space: nowrap;
+      z-index: 3;
+      animation: ledPulse 3s ease-in-out infinite;
+    }
+    @keyframes ledPulse {
+      0%,100% { color: rgba(255,255,255,0.06); text-shadow: 0 0 20px rgba(176,74,255,0.4); }
+      50%      { color: rgba(255,255,255,0.14); text-shadow: 0 0 50px rgba(176,74,255,0.9), 0 0 80px rgba(74,240,255,0.4); }
+    }
+
+    /* ── STAGE PLATFORM ── */
+    .stage-platform {
+      position: absolute;
+      top: 44%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(62%, 580px);
+      height: 5%;
+      background: linear-gradient(to bottom, #1e0f35, #0d0720);
+      border-top: 2px solid rgba(176,74,255,0.5);
+      z-index: 3;
+      box-shadow: 0 -4px 30px rgba(176,74,255,0.4), 0 0 60px rgba(74,240,255,0.1);
+    }
+
+    /* ── STAGE EDGE LIGHTS (LED strip on stage front) ── */
+    .stage-ledstrip {
+      position: absolute;
+      top: 44%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(62%, 580px);
+      height: 3px;
+      background: linear-gradient(90deg,
+        var(--neon-blue) 0%,
+        var(--neon-purple) 20%,
+        var(--neon-orange) 40%,
+        var(--neon-pink) 60%,
+        var(--neon-blue) 80%,
+        var(--neon-purple) 100%);
+      background-size: 300% 100%;
+      animation: stripFlow 2.5s linear infinite;
+      z-index: 10;
+      border-radius: 2px;
+      box-shadow: 0 0 20px 3px rgba(176,74,255,0.7);
+    }
+    @keyframes stripFlow {
+      from { background-position: 0% 0%; }
+      to   { background-position: 300% 0%; }
+    }
+
+    /* ── SPOT BEAMS FROM CEILING ── */
+    .beams-layer {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .beam {
+      position: absolute;
+      top: 0;
+      transform-origin: top center;
+      opacity: 0;
+      animation: beamSweep linear infinite;
+    }
+    .beam-body {
+      width: 100%;
+      height: 100%;
+      border-radius: 0 0 100% 100%;
+    }
+
+    /* beams aimed at center (stage area) */
+    .beam-1 { left:18%; width:80px; height:52vh; background:linear-gradient(to bottom, rgba(74,240,255,0.18), transparent); animation-duration:9s; animation-delay:0s; }
+    .beam-2 { left:32%; width:60px; height:48vh; background:linear-gradient(to bottom, rgba(176,74,255,0.22), transparent); animation-duration:7s; animation-delay:1.8s; }
+    .beam-3 { left:48%; width:90px; height:55vh; background:linear-gradient(to bottom, rgba(255,124,42,0.18), transparent); animation-duration:11s; animation-delay:0.5s; }
+    .beam-4 { left:63%; width:65px; height:50vh; background:linear-gradient(to bottom, rgba(74,240,255,0.2), transparent); animation-duration:8s; animation-delay:3s; }
+    .beam-5 { left:78%; width:75px; height:46vh; background:linear-gradient(to bottom, rgba(255,62,165,0.18), transparent); animation-duration:6.5s; animation-delay:2s; }
+    .beam-6 { left:8%;  width:55px; height:44vh; background:linear-gradient(to bottom, rgba(176,74,255,0.15), transparent); animation-duration:10s; animation-delay:4s; }
+
+    @keyframes beamSweep {
+      0%   { opacity:0; transform: rotate(-18deg); }
+      15%  { opacity:1; }
+      50%  { opacity:0.7; transform: rotate(18deg); }
+      85%  { opacity:1; }
+      100% { opacity:0; transform: rotate(-18deg); }
+    }
+
+    /* ── PAULO LONDRA ON STAGE ── */
+    .paulo-figure {
+      position: absolute;
+      top: 15%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      filter:
+        drop-shadow(0 0 18px rgba(176,74,255,0.9))
+        drop-shadow(0 0 40px rgba(74,240,255,0.5))
+        drop-shadow(0 -4px 12px rgba(255,228,85,0.4));
+      animation: pauloBob 2.2s ease-in-out infinite;
+    }
+    @keyframes pauloBob {
+      0%,100% { transform: translateX(-50%) translateY(0) rotate(-1deg); }
+      50%      { transform: translateX(-50%) translateY(-8px) rotate(1deg); }
+    }
+
+    /* ── CROWD SCENE (main SVG) ── */
+    .concert-scene {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 62%;
+      z-index: 6;
+    }
+    .concert-scene svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ── COUPLE HIGHLIGHT GLOW ── */
+    .couple-spotlight {
+      position: absolute;
+      bottom: 12%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 200px;
+      height: 260px;
+      background: radial-gradient(ellipse at 50% 90%,
+        rgba(255,228,85,0.18) 0%,
+        rgba(176,74,255,0.12) 40%,
+        transparent 75%);
+      filter: blur(18px);
+      z-index: 7;
+      animation: coupleAura 3.5s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    @keyframes coupleAura {
+      from { opacity:0.8; transform:translateX(-50%) scaleY(1); }
+      to   { opacity:1;   transform:translateX(-50%) scaleY(1.08); }
+    }
+
+    /* ── TITLE OVERLAY ── */
+    .hero-overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      z-index: 11;
+      padding: 1.8rem 2rem 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .concert-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.68rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--neon-orange);
+      border: 1px solid rgba(255,124,42,0.3);
+      padding: 0.3rem 1rem;
+      border-radius: 100px;
+      backdrop-filter: blur(12px);
+      background: rgba(0,0,0,0.3);
+      animation: fadeDown 1s ease 0.3s both;
+    }
+
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 10vw, 7.5rem);
+      line-height: 0.9;
+      letter-spacing: 0.04em;
+      margin-top: 0.6rem;
+      text-align: center;
+      color: var(--text-main);
+      text-shadow:
+        0 0 40px rgba(176,74,255,0.5),
+        0 0 80px rgba(74,240,255,0.2);
+      animation: fadeDown 1s ease 0.6s both;
+    }
+    .hero-title .accent { color: var(--neon-blue); display: block; }
+
+    .hero-tagline {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(0.85rem, 2vw, 1.1rem);
+      color: rgba(232,224,240,0.55);
+      margin-top: 0.5rem;
+      letter-spacing: 0.06em;
+      animation: fadeDown 1s ease 0.9s both;
+    }
+
+    @keyframes fadeDown {
+      from { opacity:0; transform:translateY(-16px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    /* ── SCROLL HINT ── */
+    .scroll-cue {
+      position: absolute;
+      bottom: 1.2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+      opacity: 0.45;
+      animation: fadeDown 1s ease 2s both;
+    }
+    .scroll-cue span { font-size: 0.6rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--neon-blue); }
+    .scroll-dot { width:5px; height:5px; border-radius:50%; background:var(--neon-blue); animation:dotBounce 1.5s ease-in-out infinite; }
+    @keyframes dotBounce { 0%,100%{transform:translateY(0);opacity:1;} 50%{transform:translateY(7px);opacity:0.3;} }
+
+    /* ══════════════════════════════════════════
+       POEM SECTION
+    ══════════════════════════════════════════ */
+    .poem-section {
+      position: relative;
+      padding: 7rem 1.5rem;
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .poem-section::before {
+      content:'';
+      position:absolute; top:50%; left:50%;
+      transform:translate(-50%,-50%);
+      width:700px; height:700px;
+      background: radial-gradient(circle, rgba(176,74,255,0.07) 0%, transparent 65%);
+      pointer-events:none;
+    }
+
+    .poem-card {
+      position: relative;
+      max-width: 680px; width: 100%;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 4rem 3.5rem;
+      backdrop-filter: blur(20px);
+      overflow: hidden;
+    }
+    .poem-card::before {
+      content:'';
+      position:absolute; top:0; left:0; right:0; height:1px;
+      background: linear-gradient(90deg, transparent, var(--neon-purple), transparent);
+      animation: shimLine 4s ease-in-out infinite;
+    }
+    @keyframes shimLine { 0%,100%{opacity:0.35;} 50%{opacity:1;} }
+    .poem-card::after {
+      content:'"';
+      position:absolute; top:-0.1em; left:1rem;
+      font-family:'Playfair Display',serif;
+      font-size:18rem; color:var(--neon-purple);
+      opacity:0.04; line-height:1;
+      pointer-events:none;
+    }
+
+    .poem-label { font-size:0.68rem; letter-spacing:0.3em; text-transform:uppercase; color:var(--neon-purple); margin-bottom:2rem; }
+
+    .poem-text {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.05rem, 2vw, 1.3rem);
+      line-height: 1.95;
+      color: var(--text-main);
+      position: relative; z-index:1;
+    }
+    .poem-text em   { color:var(--neon-orange); font-style:italic; }
+    .poem-text strong { color:var(--neon-blue); font-weight:700; }
+
+    .poem-sig { margin-top:2.5rem; font-family:'Playfair Display',serif; font-style:italic; font-size:0.88rem; color:var(--text-muted); text-align:right; }
+
+    /* ══════════════════════════════════════════
+       DETAIL CARDS
+    ══════════════════════════════════════════ */
+    .details-section { padding:1rem 1.5rem 6rem; display:flex; justify-content:center; }
+    .details-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1.5rem; max-width:900px; width:100%; }
+
+    .detail-card {
+      background:var(--glass-bg);
+      border:1px solid var(--glass-border);
+      border-radius:16px;
+      padding:2rem 1.8rem;
+      position:relative; overflow:hidden;
+      transition: transform .3s ease, border-color .3s ease;
+    }
+    .detail-card:hover { transform:translateY(-4px); }
+    .detail-card:nth-child(1){ --ac:var(--neon-blue); }
+    .detail-card:nth-child(2){ --ac:var(--neon-purple); }
+    .detail-card:nth-child(3){ --ac:var(--neon-orange); }
+    .detail-card:hover{ border-color:var(--ac); }
+    .detail-card::after { content:''; position:absolute; bottom:0; left:0; right:0; height:2px; background:var(--ac); opacity:0; transition:.3s; box-shadow:0 0 12px var(--ac); }
+    .detail-card:hover::after{ opacity:1; }
+    .d-icon { font-size:1.7rem; margin-bottom:.9rem; }
+    .d-title { font-family:'Bebas Neue',sans-serif; font-size:1.05rem; letter-spacing:.1em; color:var(--ac); margin-bottom:.5rem; }
+    .d-desc  { font-size:.86rem; line-height:1.6; color:var(--text-muted); }
+
+    /* ══════════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════════ */
+    footer { text-align:center; padding:3rem 1.5rem; border-top:1px solid var(--glass-border); }
+    .footer-logo { font-family:'Bebas Neue',sans-serif; font-size:1.6rem; letter-spacing:.2em; background:linear-gradient(90deg,var(--neon-blue),var(--neon-purple)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .footer-note { margin-top:.7rem; font-size:.74rem; color:var(--text-muted); letter-spacing:.1em; }
+
+    /* ══════════════════════════════════════════
+       PARTICLES
+    ══════════════════════════════════════════ */
+    .particles { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+    .particle { position:absolute; border-radius:50%; animation:particleRise linear infinite; opacity:0; }
+    @keyframes particleRise {
+      0%   { transform:translateY(100vh) scale(0); opacity:0; }
+      8%   { opacity:1; }
+      92%  { opacity:.5; }
+      100% { transform:translateY(-5vh) scale(1); opacity:0; }
+    }
+
+    @media(max-width:600px){
+      .poem-card{ padding:2.5rem 1.6rem; }
+      .hero-title{ line-height:.88; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<!-- ══════════ CONCERT SCENE ══════════ -->
+<section class="scene">
+
+  <!-- Stage back wall + atmosphere -->
+  <div class="stage-backwall"></div>
+
+  <!-- LED screen behind Paulo -->
+  <div class="led-screen">
+    <div class="led-text">PAULO LONDRA</div>
+  </div>
+
+  <!-- Spot beams from ceiling -->
+  <div class="beams-layer">
+    <div class="beam beam-1"></div>
+    <div class="beam beam-2"></div>
+    <div class="beam beam-3"></div>
+    <div class="beam beam-4"></div>
+    <div class="beam beam-5"></div>
+    <div class="beam beam-6"></div>
+  </div>
+
+  <!-- Stage platform -->
+  <div class="stage-ledstrip"></div>
+  <div class="stage-platform"></div>
+
+  <!-- PAULO LONDRA on stage (SVG) -->
+  <div class="paulo-figure">
+    <svg width="80" height="160" viewBox="0 0 80 160" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="pauloGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffe455" stop-opacity="0.6"/>
+          <stop offset="100%" stop-color="#ffe455" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <!-- stage glow under feet -->
+      <ellipse cx="40" cy="152" rx="28" ry="6" fill="url(#pauloGlow)" opacity="0.7"/>
+
+      <!-- Body — black outfit -->
+      <!-- torso -->
+      <rect x="26" y="58" width="28" height="40" rx="5" fill="#111"/>
+      <!-- left arm raised (holding mic) -->
+      <path d="M26 65 Q10 50 8 35" stroke="#111" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <!-- right arm energetic -->
+      <path d="M54 65 Q68 72 72 85" stroke="#111" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <!-- legs -->
+      <path d="M32 98 Q28 120 26 148" stroke="#111" stroke-width="11" fill="none" stroke-linecap="round"/>
+      <path d="M48 98 Q52 120 54 148" stroke="#111" stroke-width="11" fill="none" stroke-linecap="round"/>
+      <!-- shoes -->
+      <ellipse cx="26" cy="150" rx="9" ry="4" fill="#222"/>
+      <ellipse cx="54" cy="150" rx="9" ry="4" fill="#222"/>
+
+      <!-- neck -->
+      <rect x="35" y="44" width="10" height="14" rx="5" fill="#d4a97a"/>
+      <!-- head -->
+      <circle cx="40" cy="35" r="18" fill="#d4a97a"/>
+      <!-- hair (short dark) -->
+      <ellipse cx="40" cy="22" rx="18" ry="10" fill="#2a1a0a"/>
+      <ellipse cx="25" cy="30" rx="7" ry="12" fill="#2a1a0a"/>
+      <ellipse cx="55" cy="30" rx="7" ry="12" fill="#2a1a0a"/>
+
+      <!-- mic in raised left hand -->
+      <line x1="8" y1="35" x2="4" y2="20" stroke="#888" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="4" cy="17" rx="4" ry="5" fill="#aaa"/>
+
+      <!-- mic cord sparkle -->
+      <circle cx="6" cy="22" r="2" fill="#ffe455" opacity="0.9">
+        <animate attributeName="opacity" values="0.9;0.2;0.9" dur="1.2s" repeatCount="indefinite"/>
+      </circle>
+    </svg>
+  </div>
+
+  <!-- Couple spotlight aura -->
+  <div class="couple-spotlight"></div>
+
+  <!-- MAIN CROWD SVG — viewed from behind, couple in center-front -->
+  <div class="concert-scene">
+    <svg viewBox="0 0 1440 480" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- dark crowd gradient -->
+        <linearGradient id="crowdFade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0c0718" stop-opacity="0.95"/>
+          <stop offset="100%" stop-color="#03030a"/>
+        </linearGradient>
+
+        <!-- couple spotlight cone from above -->
+        <radialGradient id="coupleCone" cx="50%" cy="0%" r="70%" fx="50%" fy="0%">
+          <stop offset="0%" stop-color="#ffe455" stop-opacity="0.22"/>
+          <stop offset="40%" stop-color="#b04aff" stop-opacity="0.1"/>
+          <stop offset="100%" stop-color="transparent" stop-opacity="0"/>
+        </radialGradient>
+
+        <!-- couple glow mask for highlighting -->
+        <radialGradient id="coupleLight" cx="50%" cy="60%" r="50%">
+          <stop offset="0%" stop-color="rgba(255,228,85,0.15)"/>
+          <stop offset="60%" stop-color="rgba(176,74,255,0.06)"/>
+          <stop offset="100%" stop-color="transparent"/>
+        </radialGradient>
+
+        <!-- silhouette darkness filter -->
+        <filter id="darken">
+          <feColorMatrix type="saturate" values="0.1"/>
+          <feComponentTransfer>
+            <feFuncR type="linear" slope="0.25"/>
+            <feFuncG type="linear" slope="0.22"/>
+            <feFuncB type="linear" slope="0.35"/>
+          </feComponentTransfer>
+        </filter>
+      </defs>
+
+      <!-- ══ BACKGROUND CROWD (dark silhouettes, back rows) ══ -->
+      <!-- Row 3 - far back, very dark -->
+      <g fill="#0a0715" opacity="0.95">
+        <!-- many tiny head+body shapes across width -->
+        <!-- left cluster -->
+        <ellipse cx="60"  cy="200" rx="16" ry="20"/> <rect x="52"  y="218" width="16" height="50"/>
+        <ellipse cx="100" cy="190" rx="15" ry="18"/> <rect x="93"  y="206" width="14" height="55"/>
+        <ellipse cx="140" cy="205" rx="16" ry="20"/> <rect x="132" y="223" width="16" height="48"/>
+        <ellipse cx="175" cy="195" rx="14" ry="17"/> <rect x="168" y="210" width="13" height="52"/>
+        <ellipse cx="210" cy="200" rx="15" ry="19"/> <rect x="202" y="217" width="15" height="50"/>
+        <ellipse cx="248" cy="188" rx="14" ry="17"/> <rect x="241" y="203" width="13" height="54"/>
+        <ellipse cx="285" cy="195" rx="16" ry="20"/> <rect x="277" y="213" width="15" height="48"/>
+        <ellipse cx="320" cy="202" rx="15" ry="18"/> <rect x="313" y="218" width="14" height="50"/>
+        <ellipse cx="358" cy="192" rx="14" ry="17"/> <rect x="351" y="207" width="13" height="52"/>
+        <ellipse cx="395" cy="198" rx="16" ry="20"/> <rect x="387" y="216" width="15" height="49"/>
+        <!-- right cluster -->
+        <ellipse cx="1045" cy="200" rx="16" ry="20"/> <rect x="1037" y="218" width="16" height="50"/>
+        <ellipse cx="1085" cy="190" rx="15" ry="18"/> <rect x="1078" y="206" width="14" height="55"/>
+        <ellipse cx="1125" cy="205" rx="16" ry="20"/> <rect x="1117" y="223" width="16" height="48"/>
+        <ellipse cx="1162" cy="195" rx="14" ry="17"/> <rect x="1155" y="210" width="13" height="52"/>
+        <ellipse cx="1200" cy="200" rx="15" ry="19"/> <rect x="1192" y="217" width="15" height="50"/>
+        <ellipse cx="1238" cy="188" rx="14" ry="17"/> <rect x="1231" y="203" width="13" height="54"/>
+        <ellipse cx="1275" cy="195" rx="16" ry="20"/> <rect x="1267" y="213" width="15" height="48"/>
+        <ellipse cx="1312" cy="202" rx="15" ry="18"/> <rect x="1305" y="218" width="14" height="50"/>
+        <ellipse cx="1350" cy="192" rx="14" ry="17"/> <rect x="1343" y="207" width="13" height="52"/>
+        <ellipse cx="1385" cy="198" rx="16" ry="20"/> <rect x="1377" y="216" width="15" height="49"/>
+      </g>
+
+      <!-- Row 2 — mid crowd, dark -->
+      <g fill="#0d0820" opacity="0.98">
+        <ellipse cx="40"  cy="280" rx="18" ry="24"/> <rect x="30"  y="302" width="18" height="68"/>
+        <ellipse cx="88"  cy="268" rx="17" ry="22"/> <rect x="79"  y="288" width="16" height="70"/>
+        <ellipse cx="135" cy="275" rx="18" ry="23"/> <rect x="126" y="296" width="17" height="67"/>
+        <ellipse cx="180" cy="265" rx="16" ry="20"/> <rect x="172" y="283" width="15" height="70"/>
+        <ellipse cx="225" cy="272" rx="18" ry="24"/> <rect x="216" y="294" width="17" height="68"/>
+        <ellipse cx="270" cy="260" rx="17" ry="21"/> <rect x="262" y="279" width="16" height="72"/>
+        <ellipse cx="315" cy="268" rx="18" ry="23"/> <rect x="306" y="289" width="17" height="68"/>
+        <ellipse cx="360" cy="275" rx="17" ry="22"/> <rect x="351" y="295" width="16" height="67"/>
+        <ellipse cx="403" cy="263" rx="16" ry="20"/> <rect x="395" y="281" width="15" height="70"/>
+        <!-- right side -->
+        <ellipse cx="1037" cy="280" rx="18" ry="24"/> <rect x="1028" y="302" width="18" height="68"/>
+        <ellipse cx="1085" cy="268" rx="17" ry="22"/> <rect x="1077" y="288" width="16" height="70"/>
+        <ellipse cx="1132" cy="275" rx="18" ry="23"/> <rect x="1123" y="296" width="17" height="67"/>
+        <ellipse cx="1178" cy="265" rx="16" ry="20"/> <rect x="1170" y="283" width="15" height="70"/>
+        <ellipse cx="1222" cy="272" rx="18" ry="24"/> <rect x="1213" y="294" width="17" height="68"/>
+        <ellipse cx="1268" cy="260" rx="17" ry="21"/> <rect x="1260" y="279" width="16" height="72"/>
+        <ellipse cx="1313" cy="268" rx="18" ry="23"/> <rect x="1305" y="289" width="17" height="68"/>
+        <ellipse cx="1358" cy="275" rx="17" ry="22"/> <rect x="1350" y="295" width="16" height="67"/>
+        <ellipse cx="1400" cy="263" rx="16" ry="20"/> <rect x="1393" y="281" width="15" height="70"/>
+      </g>
+
+      <!-- Spotlight cone from above onto couple area -->
+      <ellipse cx="720" cy="480" rx="260" ry="180" fill="url(#coupleCone)" opacity="0.9"/>
+
+      <!-- ══ FRONT ROW — dark silhouettes flanking the couple ══ -->
+      <!-- Left side of couple — dark people -->
+      <g fill="#100c1e">
+        <!-- person far left -->
+        <ellipse cx="430" cy="340" rx="20" ry="26"/>
+        <path d="M415 364 Q410 400 408 478 L452 478 Q450 400 445 364 Z"/>
+        <!-- arms up (phone/excited) -->
+        <line x1="415" y1="355" x2="398" y2="320" stroke="#100c1e" stroke-width="10" stroke-linecap="round"/>
+        <line x1="445" y1="355" x2="460" y2="318" stroke="#100c1e" stroke-width="10" stroke-linecap="round"/>
+
+        <!-- person 2 -->
+        <ellipse cx="510" cy="348" rx="19" ry="24"/>
+        <path d="M495 370 Q490 408 488 478 L530 478 Q528 408 525 370 Z"/>
+        <line x1="495" y1="362" x2="480" y2="328" stroke="#100c1e" stroke-width="9" stroke-linecap="round"/>
+
+        <!-- person 3 — taller, right next to couple -->
+        <ellipse cx="580" cy="332" rx="18" ry="22"/>
+        <path d="M566 352 Q562 390 560 478 L598 478 Q596 390 594 352 Z"/>
+        <line x1="566" y1="345" x2="550" y2="314" stroke="#100c1e" stroke-width="9" stroke-linecap="round"/>
+        <line x1="594" y1="345" x2="610" y2="318" stroke="#100c1e" stroke-width="9" stroke-linecap="round"/>
+      </g>
+
+      <!-- Right side of couple — dark people -->
+      <g fill="#100c1e">
+        <!-- person right next to couple -->
+        <ellipse cx="860" cy="332" rx="18" ry="22"/>
+        <path d="M846 352 Q842 390 840 478 L878 478 Q876 390 874 352 Z"/>
+        <line x1="846" y1="345" x2="830" y2="314" stroke="#100c1e" stroke-width="9" stroke-linecap="round"/>
+        <line x1="874" y1="345" x2="890" y2="318" stroke="#100c1e" stroke-width="9" stroke-linecap="round"/>
+
+        <!-- person 2 -->
+        <ellipse cx="930" cy="348" rx="19" ry="24"/>
+        <path d="M915 370 Q910 408 908 478 L950 478 Q948 408 945 370 Z"/>
+        <line x1="945" y1="362" x2="960" y2="328" stroke="#100c1e" stroke-width="9" stroke-linecap="round"/>
+
+        <!-- person far right -->
+        <ellipse cx="1010" cy="340" rx="20" ry="26"/>
+        <path d="M994 364 Q990 400 988 478 L1032 478 Q1030 400 1028 364 Z"/>
+        <line x1="994" y1="355" x2="978" y2="320" stroke="#100c1e" stroke-width="10" stroke-linecap="round"/>
+        <line x1="1028" y1="355" x2="1042" y2="318" stroke="#100c1e" stroke-width="10" stroke-linecap="round"/>
+      </g>
+
+      <!-- ══ COUPLE — center-front, lit up, facing stage ══ -->
+      <!-- Couple light patch on ground -->
+      <ellipse cx="720" cy="475" rx="90" ry="14" fill="rgba(255,228,85,0.12)"/>
+
+      <!-- BOY (taller, black clothes, left of center, arm around girl) -->
+      <!-- body -->
+      <rect x="668" y="340" width="38" height="90" rx="9" fill="#1c1c2e"/>
+      <!-- legs -->
+      <path d="M676 428 Q672 450 670 478" stroke="#1c1c2e" stroke-width="16" fill="none" stroke-linecap="round"/>
+      <path d="M696 428 Q698 452 700 478" stroke="#1c1c2e" stroke-width="16" fill="none" stroke-linecap="round"/>
+      <!-- shoes -->
+      <ellipse cx="670" cy="478" rx="14" ry="5" fill="#111"/>
+      <ellipse cx="700" cy="478" rx="14" ry="5" fill="#111"/>
+      <!-- arm around girl (right arm) -->
+      <path d="M706 360 Q724 368 736 365" stroke="#2a2a3e" stroke-width="12" fill="none" stroke-linecap="round"/>
+      <!-- left arm raised toward stage -->
+      <path d="M668 355 Q648 330 640 308" stroke="#1c1c2e" stroke-width="11" fill="none" stroke-linecap="round"/>
+      <!-- neck -->
+      <rect x="679" y="318" width="12" height="22" rx="5" fill="#c8956a"/>
+      <!-- head (boy) -->
+      <circle cx="685" cy="306" r="22" fill="#c8956a"/>
+      <!-- hair — dark brown short -->
+      <ellipse cx="685" cy="291" rx="22" ry="13" fill="#3b2010"/>
+      <ellipse cx="666" cy="302" rx="8" ry="14" fill="#3b2010"/>
+      <ellipse cx="704" cy="302" rx="8" ry="14" fill="#3b2010"/>
+      <!-- boy face details (tiny) -->
+      <circle cx="679" cy="308" r="2" fill="#8b6040" opacity="0.7"/>
+      <circle cx="691" cy="308" r="2" fill="#8b6040" opacity="0.7"/>
+      <!-- boy highlight — lit from stage -->
+      <ellipse cx="685" cy="306" rx="22" ry="22" fill="rgba(255,228,85,0.07)"/>
+      <ellipse cx="685" cy="380" rx="19" ry="45" fill="rgba(176,74,255,0.05)"/>
+
+      <!-- GIRL (slightly shorter, white clothes, reddish-brown hair, right of boy) -->
+      <!-- dress/body white -->
+      <path d="M728 355 Q748 348 766 355 L770 428 Q748 436 724 428 Z" fill="#f0eff8"/>
+      <!-- little waist detail -->
+      <ellipse cx="748" cy="360" rx="18" ry="6" fill="#e8e6f2"/>
+      <!-- legs -->
+      <path d="M735 428 Q731 452 729 478" stroke="#e8e6f2" stroke-width="13" fill="none" stroke-linecap="round"/>
+      <path d="M759 428 Q761 452 763 478" stroke="#e8e6f2" stroke-width="13" fill="none" stroke-linecap="round"/>
+      <!-- shoes (small, white/light) -->
+      <ellipse cx="729" cy="478" rx="12" ry="5" fill="#ddd"/>
+      <ellipse cx="763" cy="478" rx="12" ry="5" fill="#ddd"/>
+      <!-- girl right arm raised toward stage -->
+      <path d="M766 362 Q782 338 790 316" stroke="#f0eff8" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <!-- neck -->
+      <rect x="741" y="326" width="11" height="20" rx="5" fill="#d4a87a"/>
+      <!-- head -->
+      <circle cx="746" cy="314" r="20" fill="#d4a87a"/>
+      <!-- hair — reddish brown -->
+      <ellipse cx="746" cy="299" rx="21" ry="12" fill="#7a3515"/>
+      <ellipse cx="727" cy="311" rx="8" ry="16" fill="#8b3e18"/>
+      <ellipse cx="765" cy="311" rx="7" ry="15" fill="#8b3e18"/>
+      <!-- hair highlights (light from stage hits her hair) -->
+      <ellipse cx="752" cy="298" rx="9" ry="5" fill="#a04a22" opacity="0.7"/>
+      <!-- girl face details -->
+      <circle cx="740" cy="316" r="1.8" fill="#8b5a30" opacity="0.7"/>
+      <circle cx="752" cy="316" r="1.8" fill="#8b5a30" opacity="0.7"/>
+      <!-- smile hint -->
+      <path d="M739 321 Q746 325 753 321" stroke="#c07850" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <!-- girl stage-light highlight on face -->
+      <ellipse cx="746" cy="310" rx="20" ry="20" fill="rgba(255,228,85,0.09)"/>
+      <!-- white outfit glow from stage light -->
+      <path d="M728 355 Q748 348 766 355 L770 428 Q748 436 724 428 Z" fill="rgba(255,255,255,0.06)"/>
+
+      <!-- HEART floating above couple -->
+      <g transform="translate(716, 270)">
+        <path d="M12 4 C12 1 9 -2 6 1 C3 -2 0 1 0 4 C0 9 6 14 6 14 C6 14 12 9 12 4 Z"
+              fill="#ff3ea5" opacity="0.9">
+          <animate attributeName="opacity" values="0.9;0.2;0.9" dur="2.4s" repeatCount="indefinite"/>
+          <animateTransform attributeName="transform" type="translate" values="0,0;0,-5;0,0" dur="2.4s" repeatCount="indefinite"/>
+        </path>
+      </g>
+
+      <!-- ══ CROWD FLOOR (base silhouette to fill bottom) ══ -->
+      <path fill="#03030a" d="
+        M0,480 L0,380
+        C40,370 80,360 120,368 C160,376 200,355 240,362
+        C280,369 320,352 360,360 C400,368 430,355 440,358
+        C455,362 470,350 510,355 C550,360 590,348 620,354
+        C640,357 650,350 660,350
+        L660,350 L660,480 Z"/>
+      <path fill="#03030a" d="
+        M780,480 L780,350
+        C790,350 800,357 820,354
+        C850,348 890,360 930,355
+        C970,350 990,362 1000,358
+        C1010,355 1040,368 1080,360
+        C1120,352 1160,369 1200,362
+        C1240,355 1280,376 1320,368
+        C1360,360 1400,370 1440,380
+        L1440,480 Z"/>
+
+      <!-- ══ PHONE LIGHTS in crowd ══ -->
+      <g>
+        <!-- back row phones -->
+        <rect x="58"  y="195" width="5" height="8" rx="1" fill="#4af0ff" opacity="0.7">
+          <animate attributeName="opacity" values="0.7;0.2;0.7" dur="2.1s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="98"  y="185" width="5" height="8" rx="1" fill="#fff" opacity="0.6">
+          <animate attributeName="opacity" values="0.6;0.15;0.6" dur="1.8s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="138" y="199" width="5" height="8" rx="1" fill="#b04aff" opacity="0.7">
+          <animate attributeName="opacity" values="0.7;0.2;0.7" dur="2.4s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="178" y="189" width="4" height="7" rx="1" fill="#fff" opacity="0.5">
+          <animate attributeName="opacity" values="0.5;0.1;0.5" dur="1.6s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="283" y="189" width="5" height="8" rx="1" fill="#4af0ff" opacity="0.65">
+          <animate attributeName="opacity" values="0.65;0.2;0.65" dur="2.2s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="318" y="196" width="4" height="7" rx="1" fill="#ff7c2a" opacity="0.7">
+          <animate attributeName="opacity" values="0.7;0.15;0.7" dur="1.9s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="393" y="192" width="5" height="8" rx="1" fill="#fff" opacity="0.6">
+          <animate attributeName="opacity" values="0.6;0.2;0.6" dur="2.3s" repeatCount="indefinite"/>
+        </rect>
+        <!-- right back -->
+        <rect x="1042" y="194" width="5" height="8" rx="1" fill="#4af0ff" opacity="0.7">
+          <animate attributeName="opacity" values="0.7;0.2;0.7" dur="2.5s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="1082" y="184" width="4" height="7" rx="1" fill="#b04aff" opacity="0.6">
+          <animate attributeName="opacity" values="0.6;0.15;0.6" dur="1.7s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="1270" y="189" width="5" height="8" rx="1" fill="#fff" opacity="0.65">
+          <animate attributeName="opacity" values="0.65;0.2;0.65" dur="2.1s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="1310" y="196" width="4" height="7" rx="1" fill="#ff3ea5" opacity="0.7">
+          <animate attributeName="opacity" values="0.7;0.2;0.7" dur="1.9s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="1383" y="192" width="5" height="8" rx="1" fill="#4af0ff" opacity="0.6">
+          <animate attributeName="opacity" values="0.6;0.15;0.6" dur="2.4s" repeatCount="indefinite"/>
+        </rect>
+
+        <!-- mid row phones -->
+        <rect x="85"  y="260" width="6" height="10" rx="1" fill="#4af0ff" opacity="0.75">
+          <animate attributeName="opacity" values="0.75;0.2;0.75" dur="2s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="133" y="269" width="5" height="9" rx="1" fill="#ffe455" opacity="0.7">
+          <animate attributeName="opacity" values="0.7;0.2;0.7" dur="1.6s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="268" y="254" width="6" height="9" rx="1" fill="#b04aff" opacity="0.7">
+          <animate attributeName="opacity" values="0.7;0.15;0.7" dur="2.3s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="313" y="262" width="5" height="9" rx="1" fill="#fff" opacity="0.65">
+          <animate attributeName="opacity" values="0.65;0.2;0.65" dur="1.8s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="400" y="257" width="6" height="10" rx="1" fill="#ff7c2a" opacity="0.7">
+          <animate attributeName="opacity" values="0.7;0.2;0.7" dur="2.1s" repeatCount="indefinite"/>
+        </rect>
+        <!-- right mid -->
+        <rect x="1083" y="262" width="6" height="10" rx="1" fill="#4af0ff" opacity="0.75">
+          <animate attributeName="opacity" values="0.75;0.2;0.75" dur="2.2s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="1130" y="269" width="5" height="9" rx="1" fill="#ffe455" opacity="0.7">
+          <animate attributeName="opacity" values="0.7;0.2;0.7" dur="1.7s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="1265" y="254" width="6" height="9" rx="1" fill="#fff" opacity="0.65">
+          <animate attributeName="opacity" values="0.65;0.15;0.65" dur="2.4s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="1355" y="269" width="5" height="9" rx="1" fill="#b04aff" opacity="0.7">
+          <animate attributeName="opacity" values="0.7;0.2;0.7" dur="1.9s" repeatCount="indefinite"/>
+        </rect>
+
+        <!-- front row phones (flanking couple) -->
+        <rect x="428" y="324" width="7" height="11" rx="1" fill="#4af0ff" opacity="0.8">
+          <animate attributeName="opacity" values="0.8;0.25;0.8" dur="1.9s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="508" y="338" width="6" height="10" rx="1" fill="#ffe455" opacity="0.75">
+          <animate attributeName="opacity" values="0.75;0.2;0.75" dur="2.1s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="578" y="322" width="7" height="11" rx="1" fill="#fff" opacity="0.7">
+          <animate attributeName="opacity" values="0.7;0.2;0.7" dur="1.7s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="858" y="322" width="7" height="11" rx="1" fill="#4af0ff" opacity="0.8">
+          <animate attributeName="opacity" values="0.8;0.25;0.8" dur="2s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="928" y="338" width="6" height="10" rx="1" fill="#ff3ea5" opacity="0.75">
+          <animate attributeName="opacity" values="0.75;0.2;0.75" dur="1.8s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="1008" y="330" width="7" height="11" rx="1" fill="#ffe455" opacity="0.7">
+          <animate attributeName="opacity" values="0.7;0.2;0.7" dur="2.3s" repeatCount="indefinite"/>
+        </rect>
+
+        <!-- GIRL phone — raised toward stage -->
+        <rect x="787" y="304" width="7" height="11" rx="1" fill="#fff" opacity="0.9">
+          <animate attributeName="opacity" values="0.9;0.5;0.9" dur="1.5s" repeatCount="indefinite"/>
+        </rect>
+        <!-- tiny phone screen glow -->
+        <rect x="787" y="304" width="7" height="11" rx="1" fill="#4af0ff" opacity="0.2">
+          <animate attributeName="opacity" values="0.2;0.05;0.2" dur="1.5s" repeatCount="indefinite"/>
+        </rect>
+      </g>
+
+      <!-- ══ VIGNETTE SIDES ══ -->
+      <rect x="0" y="0" width="180" height="480" fill="url(#sideVigL)"/>
+      <rect x="1260" y="0" width="180" height="480" fill="url(#sideVigR)"/>
+      <defs>
+        <linearGradient id="sideVigL" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#03030a" stop-opacity="0.8"/>
+          <stop offset="100%" stop-color="#03030a" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="sideVigR" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#03030a" stop-opacity="0"/>
+          <stop offset="100%" stop-color="#03030a" stop-opacity="0.8"/>
+        </linearGradient>
+      </defs>
+    </svg>
+  </div>
+
+  <!-- Title overlay -->
+  <div class="hero-overlay">
+    <div class="concert-badge">✦ En vivo · Una noche irrepetible</div>
+    <h1 class="hero-title">
+      Paulo<br>
+      <span class="accent">Londra</span>
+    </h1>
+    <p class="hero-tagline">Y entre miles, solo existían ellos dos.</p>
+  </div>
+
+  <div class="scroll-cue">
+    <span>Descubrir</span>
+    <div class="scroll-dot"></div>
+  </div>
+</section>
+
+<!-- ══════════ POEM SECTION ══════════ -->
+<section class="poem-section">
+  <article class="poem-card">
+    <div class="poem-label">✦ La escena ✦</div>
+    <p class="poem-text">
+      Paulo estaba <em>encima del escenario</em>, ardiendo.<br>
+      Las luces lo coronaban de azul y violeta, su voz
+      rompiendo el aire como si las palabras tuvieran forma.<br><br>
+
+      Y abajo, entre el mar de cuerpos alzados y celulares encendidos,
+      <strong>ellos dos</strong> brillaban distinto.<br><br>
+
+      Él, de negro, un poco más alto, la rodeaba con el brazo
+      con esa calma que solo tienen quienes saben exactamente
+      dónde están. Ella, de blanco, con el cabello castaño rojizo
+      capturando cada destello del escenario,
+      <em>levantaba los ojos hacia Paulo como quien mira un sueño
+      que nunca imaginó poder ver tan de cerca.</em><br><br>
+
+      La multitud gritaba. El bajo temblaba en el pecho.
+      Cada verso caía sobre ellos como algo privado,
+      como si Paulo cantara solo para los dos.<br><br>
+
+      El mundo rugía a su alrededor.<br>
+      Y ellos, quietos, <strong>sonreían.</strong>
+    </p>
+    <div class="poem-sig">— Una noche que el tiempo no podrá borrar</div>
+  </article>
+</section>
+
+<!-- ══════════ DETAIL CARDS ══════════ -->
+<section class="details-section">
+  <div class="details-grid">
+    <div class="detail-card">
+      <div class="d-icon">🎤</div>
+      <div class="d-title">Paulo en el escenario</div>
+      <p class="d-desc">Arriba, encendido, con el micrófono en alto. Su voz quebrando el aire y miles de corazones latiendo al mismo ritmo.</p>
+    </div>
+    <div class="detail-card">
+      <div class="d-icon">🌹</div>
+      <div class="d-title">Ella</div>
+      <p class="d-desc">De blanco entre la oscuridad. Cabello castaño rojizo que robaba la luz del escenario. Mirando hacia Paulo con los ojos brillantes.</p>
+    </div>
+    <div class="detail-card">
+      <div class="d-icon">🌑</div>
+      <div class="d-title">Él</div>
+      <p class="d-desc">De negro, un poco más alto, con el brazo que la envolvía sin decir nada. La multitud era ruido. Ella era la canción.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  <div class="footer-logo">Una Noche Para Siempre</div>
+  <p class="footer-note">Porque algunos momentos no se fotografían — se sienten.</p>
+</footer>
+
+<script>
+  // PARTICLES
+  const container = document.getElementById('particles');
+  const colors = ['#4af0ff','#b04aff','#ff7c2a','#ff3ea5','#ffe455','#ffffff'];
+  for (let i = 0; i < 60; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const s = Math.random() * 3.5 + 1;
+    const c = colors[Math.floor(Math.random() * colors.length)];
+    const dur = Math.random() * 13 + 9;
+    const del = Math.random() * 18;
+    p.style.cssText = `width:${s}px;height:${s}px;background:${c};left:${Math.random()*100}%;
+      box-shadow:0 0 ${s*3}px ${c};animation-duration:${dur}s;animation-delay:${del}s;`;
+    container.appendChild(p);
+  }
+
+  // SCROLL FADE-IN
+  document.querySelectorAll('.poem-card, .detail-card').forEach((el, i) => {
+    el.style.cssText += 'opacity:0;transform:translateY(28px);transition:opacity .8s ease, transform .8s ease;';
+    el.style.transitionDelay = (i * 0.12) + 's';
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) {
+        el.style.opacity = '1';
+        el.style.transform = 'translateY(0)';
+      }
+    }, { threshold: 0.1 }).observe(el);
+  });
+</script>
+</body>
+</html>
